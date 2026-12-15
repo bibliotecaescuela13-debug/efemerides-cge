@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CGE Efemérides app — Calendario Oficial CGE</title>
+  <meta name="description" content="Calendario Oficial CGE: Efemérides Escolares 2027 de Entre Ríos (Resolución Nº 2242 CGE), formas de conmemoración, niveles y normativa.">
+  <meta property="og:title" content="CGE Efemérides app — Calendario Oficial CGE">
+  <meta property="og:description" content="Calendario Oficial CGE: Efemérides Escolares 2027 de Entre Ríos (Resolución Nº 2242 CGE), formas de conmemoración, niveles y normativa.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+  <header class="site-header" role="banner" data-surface="sodium" id="site-header">
+    <div class="container header-inner">
+      <a class="brand-wordmark" href="#/" aria-label="Efemérides CGE 2027, volver al inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span class="accent"></span><span></span>
+          <span class="accent"></span><span></span><span class="accent"></span>
+          <span></span><span class="accent"></span><span></span>
+        </span>
+        <span>Efemérides CGE</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navegación principal" id="header-nav">
+        <a class="nav-link" href="#/">Inicio</a>
+        <a class="nav-link" href="#/calendario">Calendario</a>
+        <a class="nav-link" href="#/explorador">Explorador</a>
+        <a class="nav-link" href="#/cronograma">Cronograma</a>
+        <a class="nav-link" href="#/cartelera">Cartelera</a>
+      </nav>
+
+      <div class="header-cta-desktop">
+        <a class="btn-primary btn-sm" href="/assets/aistudio/resolucion_2242-26_cge_f7a6d63c.pdf" target="_blank" rel="noopener">
+          Res. 2242/26 (PDF)
+        </a>
+      </div>
+
+      <button type="button" class="menu-btn t-micro" id="menu-open-btn" aria-expanded="false" aria-controls="menu-overlay" aria-label="Abrir menú">
+        Menú
+      </button>
+    </div>
+  </header>
+
+  <div class="menu-overlay" id="menu-overlay" role="dialog" aria-modal="true" aria-label="Menú de navegación">
+    <div class="container">
+      <div class="menu-overlay-top">
+        <span class="brand-wordmark">Efemérides CGE 2027</span>
+        <button type="button" class="menu-btn t-micro" id="menu-close-btn" aria-label="Cerrar menú">
+          Cerrar ✕
+        </button>
+      </div>
+      <nav class="menu-overlay-links" aria-label="Navegación móvil" id="menu-nav">
+        <a class="t-h2" href="#/">Inicio</a>
+        <a class="t-h2" href="#/calendario">Calendario</a>
+        <a class="t-h2" href="#/explorador">Explorador</a>
+        <a class="t-h2" href="#/cronograma">Cronograma</a>
+        <a class="t-h2" href="#/cartelera">Cartelera</a>
+        <a class="btn-primary" style="margin-top: 16px;" href="/assets/aistudio/resolucion_2242-26_cge_f7a6d63c.pdf" target="_blank" rel="noopener">
+          Res. 2242/26 (PDF)
+        </a>
+      </nav>
+    </div>
+  </div>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="site-footer" role="contentinfo" data-surface="ink" id="site-footer"></footer>
+
+  <div id="tip" role="tooltip" class="t-micro"></div>
+  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
