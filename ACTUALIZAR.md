@@ -10,6 +10,7 @@ Cada diciembre el CGE aprueba por resolución el calendario escolar del año sig
 |---|---|---|
 | `src/data/ciclo.ts` | Año, número de resolución, PDF, inicio y fin de clases, recesos | **Sí**, son 10 renglones |
 | `public/` | El PDF oficial | **Sí**, se agrega el nuevo |
+| `datos/efemerides-AAAA.csv` | Las efemérides en planilla, para revisar | **Sí**, se arma la del año nuevo (paso 4) |
 | `src/data/efemerides.ts` | Las efemérides del Capítulo XI | **Sí**, con ayuda de IA (paso 4) |
 | `src/data/cronograma.ts` | Jornadas, recesos y cronograma por nivel | **Sí**, con ayuda de IA (paso 5) |
 | `src/main.ts`, `index.html`, `src/components/` | La web en sí | **No**: toman el año de `ciclo.ts` |
@@ -21,6 +22,8 @@ La web calcula sola los días de cada mes (febrero de 2028 tiene 29) y en qué d
 ### 1. Conseguí la resolución nueva
 
 Bajá el PDF de la resolución del CGE que aprueba el "Calendario Escolar 2028". Anotá su número (por ejemplo `1234/27`), la fecha de emisión y el número de expediente.
+
+El PDF no necesita conversión: se usa tal cual, como botón de descarga y como fuente para la IA. Tené en cuenta una cosa: suele ser un escaneo con texto reconocido por OCR, y ese texto trae errores ("Dla" por "Día", "Lev" por "Ley", "Belqrano" por "Belgrano", acentos perdidos). Por eso las fechas no se copian a mano del PDF: se pasan primero a una planilla que revisás (paso 4).
 
 ### 2. Agregá el PDF
 
@@ -54,11 +57,34 @@ Las fechas van como `MM-DD`, sin el año. Los valores de arriba son un ejemplo: 
 
 ### 4. Actualizá las efemérides
 
-`src/data/efemerides.ts` tiene una entrada por efeméride. Muchas se repiten de un año al otro, pero la resolución puede sumar, sacar o cambiar la forma de alguna. Lo más rápido es pedírselo a una IA (Claude, Gemini) con el PDF adjunto y este pedido:
+Se hace en dos vueltas, con una planilla en el medio para revisar con calma.
 
-> Te adjunto la resolución del CGE de Entre Ríos que aprueba el calendario escolar 2028 y el archivo `efemerides.ts` de 2027. Actualizá el arreglo `EFEMERIDES` según el Capítulo XI de la resolución nueva. Mantené exactamente la interfaz `Efemeride` y el formato de cada entrada. Usá `iso(mes, día)` para las fechas. En `normativa` poné la norma que cita la resolución, o "Resolución Nº 1234/27 CGE" si no cita otra. No inventes efemérides: si algo no está en el PDF, no va. Al final, listame qué efemérides agregaste, cuáles sacaste y a cuáles les cambió la forma (F1, F2, F3).
+**4a. Del PDF a una planilla.** En `datos/efemerides-2027.csv` está el año anterior, una fila por efeméride, con estas columnas:
 
-Revisá esa lista contra el PDF antes de aceptar el archivo. Actualizá también los resúmenes de cada mes en `MONTHS_BASE`, al principio del mismo archivo.
+| Columna | Qué va | Ejemplo |
+|---|---|---|
+| `id` | Identificador; si la efeméride ya existía, se deja igual | `feb-03-caseros` |
+| `mes`, `dia` | Fecha de inicio, en números | `2`, `3` |
+| `mes_fin`, `dia_fin` | Solo para semanas o meses; si no, vacío | `4`, `7` |
+| `tipo` | `dia`, `semana` o `mes` | `dia` |
+| `titulo` | Como figura en el Capítulo XI, ya corregido | `Batalla de Caseros (1852)` |
+| `formas` | `F1`, `F2`, `F3` separadas por espacio | `F1 F2 F3` |
+| `niveles` | Como lo dice la resolución | `Todos los niveles y modalidades` |
+| `normativa` | La ley o resolución que cita | `Ley 26.110` |
+
+Pasale a la IA el PDF nuevo y ese CSV con este pedido:
+
+> Te adjunto la resolución del CGE de Entre Ríos que aprueba el calendario escolar 2028 y el CSV de efemérides de 2027. Armá `efemerides-2028.csv` con las mismas columnas, a partir del Capítulo XI. Si una efeméride ya existía, conservá su `id`. Corregí los errores de OCR del PDF (acentos, "Lev" por "Ley", etc.). No inventes nada: si algo no está en el PDF, no va. Al final, listame qué filas agregaste, cuáles sacaste y a cuáles les cambió la fecha o la forma.
+
+Guardalo como `datos/efemerides-2028.csv`. Abrilo en Google Sheets o LibreOffice y revisalo contra el PDF, mes por mes. Este es el paso que más importa: lo que quede bien acá queda bien en la web.
+
+**4b. De la planilla al código.** Pasale a la IA el CSV revisado y `src/data/efemerides.ts`:
+
+> Actualizá el arreglo `EFEMERIDES` de este archivo con el CSV adjunto, que ya está revisado. Mantené exactamente la interfaz `Efemeride`. Para las filas cuyo `id` ya existe, conservá la `description` actual. Para las nuevas, escribí una `description` breve y neutra. Usá `iso(mes, día)` para las fechas. No cambies nada que no esté en el CSV.
+
+Actualizá también los resúmenes de cada mes en `MONTHS_BASE`, al principio del mismo archivo.
+
+Dejá el CSV de 2028 en `datos/`: el año que viene es el punto de partida.
 
 ### 5. Actualizá el cronograma
 
@@ -69,7 +95,7 @@ En `src/data/cronograma.ts` cambian cada año:
 - `NIVELES_CRONOGRAMA`: los períodos e hitos de cada capítulo (I a X).
 - `marcoLegal` dentro de `DOCUMENTO_OFICIAL`, si cambió el Plan Educativo o las resoluciones del CFE.
 
-Sirve el mismo pedido a la IA, adaptado a los Capítulos I a X.
+Pasale a la IA el PDF y `cronograma.ts`, con un pedido como el del paso 4b, adaptado a los Capítulos I a X. Revisá las fechas que cambió contra el PDF.
 
 ### 6. Probá en tu compu
 
