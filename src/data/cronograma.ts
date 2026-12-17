@@ -1,3 +1,5 @@
+import { CICLO, RES_NUMERO } from './ciclo';
+
 export interface FormaDefinicion {
   code: 'F1' | 'F2' | 'F3';
   name: string;
@@ -25,12 +27,12 @@ export interface NivelCronograma {
 
 export const DOCUMENTO_OFICIAL = {
   organismo: 'Consejo General de Educación · Provincia de Entre Ríos',
-  resolucion: 'Resolución Nº 2242 CGE',
-  fechaEmision: '03 de diciembre de 2026',
-  expediente: 'Expediente Grabado Nº 3505178',
+  resolucion: `Resolución Nº ${RES_NUMERO} CGE`,
+  fechaEmision: CICLO.fechaEmision,
+  expediente: CICLO.expediente,
   marcoLegal:
     'Ley de Educación Provincial Nº 9.890 (Art. 166 inc. h) · Plan Educativo Provincial 2023–2027 (Res. Nº 0860/24 CGE) · Res. CFE Nº 508/25 y Nº 529/26',
-  pdfPath: '/assets/aistudio/resolucion_2242-26_cge_f7a6d63c.pdf',
+  pdfPath: CICLO.pdf,
 };
 
 export const FORMAS_CONMEMORACION: FormaDefinicion[] = [
@@ -66,7 +68,7 @@ export const FORMAS_CONMEMORACION: FormaDefinicion[] = [
   },
 ];
 
-export const RECESOS_2027 = [
+export const RECESOS = [
   { rango: '12 al 23 de julio', nombre: 'Receso de invierno', nota: 'En todos los niveles y modalidades del CGE.' },
   { rango: '11 de septiembre', nombre: 'Día del Maestro', nota: 'Receso escolar en homenaje a Domingo F. Sarmiento.' },
   { rango: '21 de septiembre', nombre: 'Día del Estudiante', nota: 'Receso escolar para estudiantes.' },
@@ -87,7 +89,7 @@ export const RECESOS_2027 = [
   },
 ];
 
-export const JORNADAS_2027: HitoItem[] = [
+export const JORNADAS: HitoItem[] = [
   {
     fecha: '16 de febrero',
     actividad: 'Jornada Regional de Educación 2027 (docentes, directivos y supervisores de todos los niveles y modalidades, modalidad híbrida).',

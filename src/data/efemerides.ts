@@ -1,3 +1,5 @@
+import { CICLO, diasDelMes, isoCiclo, primerDiaSemana } from './ciclo';
+
 export type FormaCode = 'F1' | 'F2' | 'F3';
 
 export interface Efemeride {
@@ -7,7 +9,7 @@ export interface Efemeride {
   endDay?: number;
   endMonth?: number;
   dateLabel: string;
-  isoStart?: string; // YYYY-MM-DD para ubicar en grilla 2027
+  isoStart?: string; // YYYY-MM-DD para ubicar en la grilla del ciclo
   isoEnd?: string;
   kind: 'dia' | 'semana' | 'mes';
   title: string;
@@ -20,28 +22,35 @@ export interface Efemeride {
   isReceso?: boolean;
 }
 
-export const MONTHS_INFO = [
-  { num: 2, name: 'Febrero', short: 'FEB', days: 28, firstWeekday: 0, subtitle: 'Presentación de equipos, jornadas iniciales y primeras efemérides patrias.' },
-  { num: 3, name: 'Marzo', short: 'MAR', days: 31, firstWeekday: 0, subtitle: 'Inicio de clases (01/03), Mes de la Memoria, Derechos de la Mujer y Pueblos Originarios.' },
-  { num: 4, name: 'Abril', short: 'ABR', days: 30, firstWeekday: 3, subtitle: 'Malvinas, Primera Semana de la ESI, Urquiza, Convivencia y Libro.' },
-  { num: 5, name: 'Mayo', short: 'MAY', days: 31, firstWeekday: 5, subtitle: 'Revolución de Mayo, Constitución Nacional, Educación Inicial y Afroentrerrianos.' },
-  { num: 6, name: 'Junio', short: 'JUN', days: 30, firstWeekday: 1, subtitle: 'Educación Ambiental, Bandera de Entre Ríos, Manuel Belgrano y Pueblos Libres.' },
-  { num: 7, name: 'Julio', short: 'JUL', days: 31, firstWeekday: 3, subtitle: 'Receso de Invierno (12–23/07), Declaración de la Independencia y Ley 1420.' },
-  { num: 8, name: 'Agosto', short: 'AGO', days: 31, firstWeekday: 6, subtitle: 'Mes de las Infancias, Educación Especial, San Martín, Folclore y Día del Árbol.' },
-  { num: 9, name: 'Septiembre', short: 'SEP', days: 30, firstWeekday: 2, subtitle: 'Creación del CGE, Entre Ríos, Día del Maestro, Estudiantes y República de Entre Ríos.' },
-  { num: 10, name: 'Octubre', short: 'OCT', days: 31, firstWeekday: 4, subtitle: 'Inclusión y Convivencia Plena, Semana de las Artes, Identidad y Chamarrita.' },
-  { num: 11, name: 'Noviembre', short: 'NOV', days: 30, firstWeekday: 0, subtitle: 'Tradición, Soberanía Nacional, Educación Técnica, Música y No Violencia contra la Mujer.' },
-  { num: 12, name: 'Diciembre', short: 'DIC', days: 31, firstWeekday: 2, subtitle: 'Discapacidad, Restauración de la Democracia, Túnel Subfluvial y Cierre del Ciclo 2027.' },
+const MONTHS_BASE = [
+  { num: 2, name: 'Febrero', short: 'FEB', subtitle: 'Presentación de equipos, jornadas iniciales y primeras efemérides patrias.' },
+  { num: 3, name: 'Marzo', short: 'MAR', subtitle: 'Inicio de clases (01/03), Mes de la Memoria, Derechos de la Mujer y Pueblos Originarios.' },
+  { num: 4, name: 'Abril', short: 'ABR', subtitle: 'Malvinas, Primera Semana de la ESI, Urquiza, Convivencia y Libro.' },
+  { num: 5, name: 'Mayo', short: 'MAY', subtitle: 'Revolución de Mayo, Constitución Nacional, Educación Inicial y Afroentrerrianos.' },
+  { num: 6, name: 'Junio', short: 'JUN', subtitle: 'Educación Ambiental, Bandera de Entre Ríos, Manuel Belgrano y Pueblos Libres.' },
+  { num: 7, name: 'Julio', short: 'JUL', subtitle: 'Receso de Invierno (12–23/07), Declaración de la Independencia y Ley 1420.' },
+  { num: 8, name: 'Agosto', short: 'AGO', subtitle: 'Mes de las Infancias, Educación Especial, San Martín, Folclore y Día del Árbol.' },
+  { num: 9, name: 'Septiembre', short: 'SEP', subtitle: 'Creación del CGE, Entre Ríos, Día del Maestro, Estudiantes y República de Entre Ríos.' },
+  { num: 10, name: 'Octubre', short: 'OCT', subtitle: 'Inclusión y Convivencia Plena, Semana de las Artes, Identidad y Chamarrita.' },
+  { num: 11, name: 'Noviembre', short: 'NOV', subtitle: 'Tradición, Soberanía Nacional, Educación Técnica, Música y No Violencia contra la Mujer.' },
+  { num: 12, name: 'Diciembre', short: 'DIC', subtitle: 'Discapacidad, Restauración de la Democracia, Túnel Subfluvial y Cierre del Ciclo.' },
 ] as const;
 
-// firstWeekday uses 0=Lunes ... 6=Domingo for 2027 calendar rendering.
+/** Meses del ciclo con días y primer día de la semana calculados según CICLO.anio. */
+export const MONTHS_INFO = MONTHS_BASE.map((m) => ({
+  ...m,
+  days: diasDelMes(m.num),
+  firstWeekday: primerDiaSemana(m.num),
+}));
+
+// firstWeekday usa 0 = lunes ... 6 = domingo, calculado para CICLO.anio.
 
 function pad(n: number): string {
   return String(n).padStart(2, '0');
 }
 
 function iso(m: number, d: number): string {
-  return `2027-${pad(m)}-${pad(d)}`;
+  return isoCiclo(`${pad(m)}-${pad(d)}`);
 }
 
 export const EFEMERIDES: Efemeride[] = [
@@ -3349,5 +3358,10 @@ export function matchesIsoDate(ef: Efemeride, isoDateStr: string): boolean {
 }
 
 export function isRecesoInvierno(isoDateStr: string): boolean {
-  return isoDateStr >= '2027-07-12' && isoDateStr <= '2027-07-23';
+  return isoDateStr >= isoCiclo(CICLO.recesoInvierno.desde) && isoDateStr <= isoCiclo(CICLO.recesoInvierno.hasta);
+}
+
+/** Receso de invierno u otro día sin clases del ciclo. */
+export function isDiaSinClases(isoDateStr: string): boolean {
+  return isRecesoInvierno(isoDateStr) || CICLO.diasSinClases.some((mmdd) => isoCiclo(mmdd) === isoDateStr);
 }

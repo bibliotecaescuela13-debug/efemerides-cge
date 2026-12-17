@@ -2,6 +2,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } fr
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
+import { CICLO, RES_NUMERO } from './src/data/ciclo';
 
 const rootDir = dirname(fileURLToPath(import.meta.url));
 
@@ -167,13 +168,29 @@ function aisSyncStaticAndImportmapPlugin(table: ImportmapTable): Plugin {
   };
 }
 
+// Completa en index.html los datos del ciclo (año, resolución y PDF) desde src/data/ciclo.ts.
+function cicloHtmlPlugin(): Plugin {
+  const valores: Record<string, string> = {
+    '%CICLO_ANIO%': String(CICLO.anio),
+    '%CICLO_RESOLUCION%': CICLO.resolucion,
+    '%CICLO_RES_NUMERO%': RES_NUMERO,
+    '%CICLO_PDF%': CICLO.pdf,
+  };
+  return {
+    name: 'ciclo-html',
+    transformIndexHtml(html: string) {
+      return Object.entries(valores).reduce((acc, [clave, valor]) => acc.split(clave).join(valor), html);
+    },
+  };
+}
+
 const htmlInputs = discoverHtmlInputs(rootDir);
 const importmapTable = parseImportmaps(htmlInputs);
 
 export default defineConfig({
   appType: 'mpa',
   base: './',
-  plugins: [aisSyncStaticAndImportmapPlugin(importmapTable)],
+  plugins: [cicloHtmlPlugin(), aisSyncStaticAndImportmapPlugin(importmapTable)],
   optimizeDeps: {
     noDiscovery: true,
     include: [],

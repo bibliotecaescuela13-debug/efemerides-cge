@@ -2,19 +2,20 @@ import '../index.css';
 import {
   DOCUMENTO_OFICIAL,
   FORMAS_CONMEMORACION,
-  JORNADAS_2027,
+  JORNADAS,
   NIVELES_CRONOGRAMA,
-  RECESOS_2027,
+  RECESOS,
 } from './data/cronograma';
 import {
   EFEMERIDES,
   MONTHS_INFO,
   NIVEL_FILTER_OPTIONS,
-  isRecesoInvierno,
+  isDiaSinClases,
   matchesIsoDate,
   type Efemeride,
   type FormaCode,
 } from './data/efemerides';
+import { CICLO, RES_NUMERO, fechaLarga, isoCiclo } from './data/ciclo';
 import {
   buildPosterSvg,
   formaPixelIconSvg,
@@ -40,12 +41,12 @@ interface AppState {
   cleanup: (() => void)[];
 }
 
-const STORAGE_SAVED_KEY = 'cge2027.agenda';
-const STORAGE_MOTION_KEY = 'cge2027.motion';
+const STORAGE_SAVED_KEY = `cge${CICLO.anio}.agenda`;
+const STORAGE_MOTION_KEY = `cge${CICLO.anio}.motion`;
 
 function loadSavedIds(): Set<string> {
   try {
-    const raw = localStorage.getItem(STORAGE_SAVED_KEY) ?? localStorage.getItem('cge2026.agenda');
+    const raw = localStorage.getItem(STORAGE_SAVED_KEY) ?? localStorage.getItem(`cge${CICLO.anio - 1}.agenda`);
     if (!raw) return new Set();
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? new Set(parsed.filter((x) => typeof x === 'string')) : new Set();
@@ -95,7 +96,7 @@ function highlightText(text: string, query: string): string {
   );
 }
 
-function getToday2027(): {
+function getTodayCiclo(): {
   month: number;
   day: number;
   iso: string;
@@ -108,14 +109,14 @@ function getToday2027(): {
   const d = now.getDate();
   const pad = (n: number) => String(n).padStart(2, '0');
   const realIso = `${y}-${pad(m)}-${pad(d)}`;
-  if (y === 2027 && m >= 2 && m <= 12) {
+  if (y === CICLO.anio && m >= 2 && m <= 12) {
     return { month: m, day: d, iso: realIso, realTodayIso: realIso, isInCycle: true };
   }
-  if (y < 2027 || (y === 2027 && m === 1)) {
+  if (y < CICLO.anio || (y === CICLO.anio && m === 1)) {
     return {
       month: 2,
       day: 1,
-      iso: '2027-02-01',
+      iso: isoCiclo('02-01'),
       realTodayIso: realIso,
       isInCycle: false,
     };
@@ -123,13 +124,13 @@ function getToday2027(): {
   return {
     month: 12,
     day: 22,
-    iso: '2027-12-22',
+    iso: isoCiclo('12-22'),
     realTodayIso: realIso,
     isInCycle: false,
   };
 }
 
-const todayRef = getToday2027();
+const todayRef = getTodayCiclo();
 
 const state: AppState = {
   motionOn: loadMotionPref(),
@@ -146,7 +147,7 @@ const state: AppState = {
   cronogramaId: 'general',
   posterEfId: 'may-25-revolucion',
   posterAccent: '#1D64D8',
-  posterNote: 'Biblioteca Escolar · Ciclo Lectivo 2027',
+  posterNote: `Biblioteca Escolar · Ciclo Lectivo ${CICLO.anio}`,
   cleanup: [],
 };
 
@@ -204,12 +205,12 @@ function formaSwatchHtml(formas: FormaCode[]): string {
 
 function formatClipboardText(ef: Efemeride): string {
   return [
-    `EFEMÉRIDE CGE 2027 · ${ef.dateLabel.toUpperCase()}`,
+    `EFEMÉRIDE CGE ${CICLO.anio} · ${ef.dateLabel.toUpperCase()}`,
     `Título: ${ef.title}`,
     `Descripción: ${ef.description}`,
     `Forma / Nivel: ${formaLabelText(ef)} · ${ef.nivel}`,
     `Decreto / Resolución: ${ef.normativa}`,
-    `Fuente: Calendario Escolar 2027 · Resolución Nº 2242 CGE (Entre Ríos)`,
+    `Fuente: Calendario Escolar ${CICLO.anio} · Resolución Nº ${RES_NUMERO} CGE (Entre Ríos)`,
   ].join('\n');
 }
 
@@ -227,7 +228,7 @@ function downloadCsv(rows: Efemeride[]): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'efemerides-cge-2027-res-2242.csv';
+  a.download = `efemerides-cge-${CICLO.anio}-res-${RES_NUMERO}.csv`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -238,7 +239,7 @@ function downloadCsv(rows: Efemeride[]): void {
 // VISTA 1: INICIO (#/)
 // ============================================================
 function renderHome(main: HTMLElement): void {
-  document.title = 'Efemérides CGE 2027 — Calendario Escolar Oficial (Res. 2242/26)';
+  document.title = `Efemérides CGE ${CICLO.anio} — Calendario Escolar Oficial (Res. ${CICLO.resolucion})`;
 
   const totalEf = EFEMERIDES.length;
   const totalF1 = EFEMERIDES.filter((e) => e.formas.includes('F1')).length;
@@ -252,21 +253,21 @@ function renderHome(main: HTMLElement): void {
 
   const monthObj = MONTHS_INFO.find((m) => m.num === todayRef.month) || MONTHS_INFO[0];
   const focusHeading = todayRef.isInCycle
-    ? `EN FOCO · ${todayRef.day} DE ${monthObj.name.toUpperCase()} 2027`
-    : `EN FOCO · INICIO DEL CICLO 2027`;
+    ? `EN FOCO · ${todayRef.day} DE ${monthObj.name.toUpperCase()} ${CICLO.anio}`
+    : `EN FOCO · INICIO DEL CICLO ${CICLO.anio}`;
 
   main.innerHTML = `
     <section class="hero-sec" data-surface="sodium">
       <div class="container">
         <div class="hero-meta-strip t-micro">
           <span>PROVINCIA DE ENTRE RÍOS · CONSEJO GENERAL DE EDUCACIÓN</span>
-          <span>RESOLUCIÓN Nº 2242/26 CGE · EXP. GRABADO Nº 3505178</span>
+          <span>RESOLUCIÓN Nº ${CICLO.resolucion} CGE · ${CICLO.expediente.toUpperCase()}</span>
         </div>
 
         <figure class="hero-canvas-wrap">
-          <canvas class="hero-canvas" id="hero-pixel-canvas" aria-label="Cartel pixelado interactivo Efemérides CGE 2027"></canvas>
+          <canvas class="hero-canvas" id="hero-pixel-canvas" aria-label="Cartel pixelado interactivo Efemérides CGE ${CICLO.anio}"></canvas>
           <figcaption class="hero-canvas-bar">
-            <span class="t-micro" id="hero-pixel-caption">Calendario Escolar Oficial 2027 · Consejo General de Educación · Entre Ríos</span>
+            <span class="t-micro" id="hero-pixel-caption">Calendario Escolar Oficial ${CICLO.anio} · Consejo General de Educación · Entre Ríos</span>
             <button type="button" class="btn-text t-micro" id="motion-toggle-btn" aria-pressed="${state.motionOn}">
               Animación: ${state.motionOn ? 'Activa' : 'Reducida'}
             </button>
@@ -276,9 +277,9 @@ function renderHome(main: HTMLElement): void {
         <div class="hero-split">
           <div class="hero-intro-col">
             <div>
-              <h1 class="t-h1">Calendario Oficial de Efemérides Escolares 2027</h1>
+              <h1 class="t-h1">Calendario Oficial de Efemérides Escolares ${CICLO.anio}</h1>
               <p class="t-body" style="margin-top: 16px;">
-                Archivo completo del Capítulo XI y cronogramas por nivel de la <strong>Resolución Nº 2242 CGE</strong>.
+                Archivo completo del Capítulo XI y cronogramas por nivel de la <strong>Resolución Nº ${RES_NUMERO} CGE</strong>.
                 Consultá fechas patrias, conmemoraciones provinciales, formas de realización (F1, F2, F3),
                 alcance por modalidad y normativa vigente.
               </p>
@@ -344,7 +345,7 @@ function renderHome(main: HTMLElement): void {
           </aside>
         </div>
 
-        <div class="kpi-strip" aria-label="Resumen del Calendario Escolar 2027">
+        <div class="kpi-strip" aria-label="Resumen del Calendario Escolar ${CICLO.anio}">
           <div class="kpi-cell">
             <div class="kpi-val">${totalEf}</div>
             <div class="kpi-label t-small">Efemérides y fechas oficiales (Feb–Dic)</div>
@@ -381,7 +382,7 @@ function renderHome(main: HTMLElement): void {
             <button type="button" class="forma-card" data-jump-forma="${f.code}">
               <div class="forma-card-top">
                 <div>
-                  <div class="t-micro t-sodium">${f.code} · RESOLUCIÓN 2242/26</div>
+                  <div class="t-micro t-sodium">${f.code} · RESOLUCIÓN ${CICLO.resolucion}</div>
                   <h3 class="t-lead t-paper" style="margin-top: 6px;">${esc(f.name)}</h3>
                 </div>
                 ${formaPixelIconSvg(f.code)}
@@ -399,10 +400,10 @@ function renderHome(main: HTMLElement): void {
       <div class="container">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px;">
           <div>
-            <p class="t-micro">MAPA DEL CICLO LECTIVO 2027</p>
+            <p class="t-micro">MAPA DEL CICLO LECTIVO ${CICLO.anio}</p>
             <h2 class="t-h2" style="margin-top: 8px;">Matriz anual de efemérides y recesos</h2>
             <p class="t-body" style="margin-top: 8px;">
-              Cada celda representa un día entre febrero y diciembre de 2027. Pasá el cursor para consultar la fecha o hacé clic para abrirla en el calendario.
+              Cada celda representa un día entre febrero y diciembre de ${CICLO.anio}. Pasá el cursor para consultar la fecha o hacé clic para abrirla en el calendario.
             </p>
           </div>
         </div>
@@ -424,7 +425,7 @@ function renderHome(main: HTMLElement): void {
       <div class="container">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px;">
           <div>
-            <p class="t-micro">ÍNDICE MENSUAL 2027</p>
+            <p class="t-micro">ÍNDICE MENSUAL ${CICLO.anio}</p>
             <h2 class="t-h2" style="margin-top: 8px;">Recorré el año mes por mes</h2>
           </div>
           <a class="btn-text" href="#/cronograma">Ver cronograma por niveles y modalidades →</a>
@@ -438,7 +439,7 @@ function renderHome(main: HTMLElement): void {
             return `
               <button type="button" class="month-tile${isCurr ? ' is-current' : ''}" data-open-month="${m.num}">
                 <div class="month-tile-top">
-                  <span class="t-micro">${m.short} · 2027</span>
+                  <span class="t-micro">${m.short} · ${CICLO.anio}</span>
                   <span class="t-micro">${items.length} registros${f1Count > 0 ? ` · ${f1Count} F1` : ''}</span>
                 </div>
                 <div>
@@ -526,9 +527,9 @@ function renderAnnualMatrix(container: HTMLElement | null): void {
     svgInner += `<text x="0" y="${y + 10.5}" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#0A0A0A">${m.short}</text>`;
 
     for (let d = 1; d <= m.days; d++) {
-      const isoStr = `2027-${pad(m.num)}-${pad(d)}`;
+      const isoStr = isoCiclo(`${pad(m.num)}-${pad(d)}`);
       const items = EFEMERIDES.filter((e) => matchesIsoDate(e, isoStr));
-      const receso = isRecesoInvierno(isoStr) || isoStr === '2027-09-11' || isoStr === '2027-09-21';
+      const receso = isDiaSinClases(isoStr);
 
       let fill = '#F2EFEA';
       if (receso) fill = '#E5484D';
@@ -549,7 +550,7 @@ function renderAnnualMatrix(container: HTMLElement | null): void {
     }
   });
 
-  container.innerHTML = `<svg class="matrix-svg" viewBox="0 0 ${vbW} ${vbH}" shape-rendering="crispEdges" role="img" aria-label="Matriz anual de efemérides CGE 2027">${svgInner}</svg>`;
+  container.innerHTML = `<svg class="matrix-svg" viewBox="0 0 ${vbW} ${vbH}" shape-rendering="crispEdges" role="img" aria-label="Matriz anual de efemérides CGE ${CICLO.anio}">${svgInner}</svg>`;
 
   const svg = container.querySelector('svg');
   if (!svg) return;
@@ -577,12 +578,12 @@ function renderAnnualMatrix(container: HTMLElement | null): void {
 // VISTA 2: CALENDARIO MENSUAL (#/calendario)
 // ============================================================
 function renderCalendario(main: HTMLElement): void {
-  document.title = 'Calendario Mensual 2027 — Efemérides CGE';
+  document.title = `Calendario Mensual ${CICLO.anio} — Efemérides CGE`;
   const mInfo = MONTHS_INFO.find((m) => m.num === state.calMonth) || MONTHS_INFO[0];
   if (state.calDay > mInfo.days) state.calDay = mInfo.days;
 
   const pad = (n: number) => String(n).padStart(2, '0');
-  const selectedIso = `2027-${pad(mInfo.num)}-${pad(state.calDay)}`;
+  const selectedIso = isoCiclo(`${pad(mInfo.num)}-${pad(state.calDay)}`);
 
   const monthItems = EFEMERIDES.filter((e) => {
     if (e.month !== mInfo.num && e.endMonth !== mInfo.num) return false;
@@ -601,10 +602,10 @@ function renderCalendario(main: HTMLElement): void {
   }
 
   for (let d = 1; d <= mInfo.days; d++) {
-    const isoStr = `2027-${pad(mInfo.num)}-${pad(d)}`;
+    const isoStr = isoCiclo(`${pad(mInfo.num)}-${pad(d)}`);
     const dayOfWeek = (mInfo.firstWeekday + d - 1) % 7;
     const isWeekend = dayOfWeek >= 5;
-    const receso = isRecesoInvierno(isoStr) || isoStr === '2027-09-11' || isoStr === '2027-09-21';
+    const receso = isDiaSinClases(isoStr);
     const isSelected = d === state.calDay;
     const isToday = isoStr === todayRef.realTodayIso;
 
@@ -649,17 +650,17 @@ function renderCalendario(main: HTMLElement): void {
     dayCellsHtml += `<div class="cal-day is-empty" aria-hidden="true"></div>`;
   }
 
-  const isSelectedReceso = isRecesoInvierno(selectedIso) || selectedIso === '2027-09-11' || selectedIso === '2027-09-21';
+  const isSelectedReceso = isDiaSinClases(selectedIso);
 
   main.innerHTML = `
     <section class="sub-sec" data-surface="sodium">
       <div class="container">
-        <p class="t-micro">CALENDARIO MENSUAL · CICLO LECTIVO 2027</p>
+        <p class="t-micro">CALENDARIO MENSUAL · CICLO LECTIVO ${CICLO.anio}</p>
         <h1 class="t-h1" style="margin-top: 6px;">Efemérides por mes y día</h1>
 
         <div class="cal-toolbar">
           <div>
-            <div class="t-micro t-muted" style="margin-bottom: 6px;">MES DEL CICLO LECTIVO (FEB–DIC 2027)</div>
+            <div class="t-micro t-muted" style="margin-bottom: 6px;">MES DEL CICLO LECTIVO (FEB–DIC ${CICLO.anio})</div>
             <div class="cal-month-strip">
               ${MONTHS_INFO.map(
                 (m) => `
@@ -690,7 +691,7 @@ function renderCalendario(main: HTMLElement): void {
               <div class="cal-head-bar">
                 <button type="button" class="btn-outline" style="min-height:34px; padding:4px 10px;" id="cal-prev-month" ${mInfo.num <= 2 ? 'disabled' : ''}>← Ant.</button>
                 <div style="text-align:center;">
-                  <div class="font-display" style="font-size:1.35rem; font-weight:700;">${mInfo.name} 2027</div>
+                  <div class="font-display" style="font-size:1.35rem; font-weight:700;">${mInfo.name} ${CICLO.anio}</div>
                   <div class="t-micro">${monthItems.length} conmemoraciones en el mes</div>
                 </div>
                 <button type="button" class="btn-outline" style="min-height:34px; padding:4px 10px;" id="cal-next-month" ${mInfo.num >= 12 ? 'disabled' : ''}>Sig. →</button>
@@ -867,7 +868,7 @@ function getFilteredEfemerides(): Efemeride[] {
 }
 
 function renderExplorador(main: HTMLElement): void {
-  document.title = 'Explorador de Efemérides 2027 — Res. 2242/26 CGE';
+  document.title = `Explorador de Efemérides ${CICLO.anio} — Res. ${CICLO.resolucion} CGE`;
   const filtered = getFilteredEfemerides();
 
   main.innerHTML = `
@@ -1090,13 +1091,13 @@ function renderExplorerTable(rows: Efemeride[]): void {
 // VISTA 4: CRONOGRAMA POR NIVELES (#/cronograma)
 // ============================================================
 function renderCronograma(main: HTMLElement): void {
-  document.title = 'Cronograma por Niveles y Modalidades 2027 — Res. 2242/26 CGE';
+  document.title = `Cronograma por Niveles y Modalidades ${CICLO.anio} — Res. ${CICLO.resolucion} CGE`;
   const active = NIVELES_CRONOGRAMA.find((n) => n.id === state.cronogramaId) || NIVELES_CRONOGRAMA[0];
 
   main.innerHTML = `
     <section class="sub-sec" data-surface="warm">
       <div class="container">
-        <p class="t-micro">CAPÍTULOS I AL X · ORGANIZACIÓN DEL CICLO LECTIVO 2027</p>
+        <p class="t-micro">CAPÍTULOS I AL X · ORGANIZACIÓN DEL CICLO LECTIVO ${CICLO.anio}</p>
         <h1 class="t-h1" style="margin-top:6px;">Cronograma por Niveles y Modalidades</h1>
 
         <div class="cronograma-layout">
@@ -1113,7 +1114,7 @@ function renderCronograma(main: HTMLElement): void {
 
           <div>
             <article class="nivel-card">
-              <div class="t-micro t-muted">${esc(active.capitulo)} · RESOLUCIÓN Nº 2242/26 CGE</div>
+              <div class="t-micro t-muted">${esc(active.capitulo)} · RESOLUCIÓN Nº ${CICLO.resolucion} CGE</div>
               <h2 class="t-h2" style="margin-top:4px;">${esc(active.nombre)}</h2>
               <p class="t-body" style="margin-top:10px;">${esc(active.resumen)}</p>
 
@@ -1131,7 +1132,7 @@ function renderCronograma(main: HTMLElement): void {
               </div>
 
               <div class="hitos-list">
-                <div class="t-micro" style="padding-top:12px; margin-bottom:6px;">HITOS Y FECHAS ESPECÍFICAS 2027</div>
+                <div class="t-micro" style="padding-top:12px; margin-bottom:6px;">HITOS Y FECHAS ESPECÍFICAS ${CICLO.anio}</div>
                 ${active.hitos
                   .map(
                     (h) => `
@@ -1156,10 +1157,10 @@ function renderCronograma(main: HTMLElement): void {
       <div class="container">
         <div class="grid-12" style="row-gap:32px;">
           <div class="col-span-6">
-            <p class="t-micro">CAPÍTULO I · JORNADAS DE EDUCACIÓN 2027</p>
+            <p class="t-micro">CAPÍTULO I · JORNADAS DE EDUCACIÓN ${CICLO.anio}</p>
             <h2 class="t-h2" style="margin-top:6px;">Jornadas Regionales, Institucionales y de Áreas</h2>
             <div class="hitos-list" style="margin-top:16px;">
-              ${JORNADAS_2027.map(
+              ${JORNADAS.map(
                 (j) => `
                 <div class="hito-row">
                   <div class="t-micro" style="font-weight:700;">${esc(j.fecha)}</div>
@@ -1172,9 +1173,9 @@ function renderCronograma(main: HTMLElement): void {
 
           <div class="col-span-6">
             <p class="t-micro">ART. 3 · RECESOS ESCOLARES Y ASUETOS</p>
-            <h2 class="t-h2" style="margin-top:6px;">Recesos Escolares 2027</h2>
+            <h2 class="t-h2" style="margin-top:6px;">Recesos Escolares ${CICLO.anio}</h2>
             <div class="hitos-list" style="margin-top:16px;">
-              ${RECESOS_2027.map(
+              ${RECESOS.map(
                 (r) => `
                 <div class="hito-row">
                   <div class="t-micro" style="font-weight:700;">${esc(r.rango)}</div>
@@ -1204,7 +1205,7 @@ function renderCronograma(main: HTMLElement): void {
 // VISTA 5: DISEÑADOR DE CARTELERA (#/cartelera)
 // ============================================================
 function renderCartelera(main: HTMLElement): void {
-  document.title = 'Diseñador de Cartelera CGE 2027 — Res. 2242/26';
+  document.title = `Diseñador de Cartelera CGE ${CICLO.anio} — Res. ${CICLO.resolucion}`;
   const ef = EFEMERIDES.find((e) => e.id === state.posterEfId) || EFEMERIDES[0];
 
   const accents = [
@@ -1221,7 +1222,7 @@ function renderCartelera(main: HTMLElement): void {
         <p class="t-micro t-sodium">FORMA 3 · RECURSO PARA CARTELERAS Y PANTALLAS ESCOLARES</p>
         <h1 class="t-h1 t-paper" style="margin-top:6px;">Generador de Placa de Efeméride</h1>
         <p class="t-body" style="margin-top:10px; color:rgba(255,255,255,0.86);">
-          Elegí cualquier conmemoración oficial de la Resolución Nº 2242/26 CGE, personalizá el pie institucional de tu escuela o biblioteca y descargala en SVG vectorial lista para imprimir o compartir.
+          Elegí cualquier conmemoración oficial de la Resolución Nº ${CICLO.resolucion} CGE, personalizá el pie institucional de tu escuela o biblioteca y descargala en SVG vectorial lista para imprimir o compartir.
         </p>
 
         <div class="cartelera-layout">
@@ -1480,7 +1481,7 @@ function initChrome(): void {
       <div class="container">
         <div class="footer-grid">
           <div>
-            <div class="brand-wordmark" style="color:var(--sodium);">Efemérides CGE 2027</div>
+            <div class="brand-wordmark" style="color:var(--sodium);">Efemérides CGE ${CICLO.anio}</div>
             <p class="t-small" style="margin-top:10px; color:rgba(255,255,255,0.82); font-weight:400;">
               ${esc(DOCUMENTO_OFICIAL.organismo)}<br/>
               ${esc(DOCUMENTO_OFICIAL.resolucion)} (${esc(DOCUMENTO_OFICIAL.fechaEmision)}) · ${esc(DOCUMENTO_OFICIAL.expediente)}
@@ -1502,13 +1503,13 @@ function initChrome(): void {
               ${esc(DOCUMENTO_OFICIAL.marcoLegal)}
             </p>
             <div style="margin-top:12px;">
-              <a class="btn-text t-sodium t-micro" href="${DOCUMENTO_OFICIAL.pdfPath}" target="_blank" rel="noopener">Abrir PDF oficial (Res. 2242 CGE) ↗</a>
+              <a class="btn-text t-sodium t-micro" href="${DOCUMENTO_OFICIAL.pdfPath}" target="_blank" rel="noopener">Abrir PDF oficial (Res. ${RES_NUMERO} CGE) ↗</a>
             </div>
           </div>
         </div>
         <div class="footer-bottom t-micro">
-          <span>Ciclo Lectivo 2027 · 01 de marzo al 22 de diciembre</span>
-          <span>Datos oficiales extraídos del Anexo de la Res. Nº 2242/26 CGE</span>
+          <span>Ciclo Lectivo ${CICLO.anio} · ${fechaLarga(CICLO.inicioClases)} al ${fechaLarga(CICLO.finClases)}</span>
+          <span>Datos oficiales extraídos del Anexo de la Res. Nº ${CICLO.resolucion} CGE</span>
         </div>
       </div>
     `;

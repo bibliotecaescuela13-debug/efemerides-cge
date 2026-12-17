@@ -1,3 +1,4 @@
+import { CICLO } from '../data/ciclo';
 import { EFEMERIDES, type Efemeride } from '../data/efemerides';
 
 const GLYPHS: Record<string, string[]> = {
@@ -99,13 +100,13 @@ export function layoutPixelLines(lines: string[]): {
 const HERO_SLIDES = [
   {
     desktop: ['EFEMERIDES CGE'],
-    mobile: ['EFEMERIDES', 'CGE 2027'],
-    caption: 'Calendario Escolar Oficial 2027 · Consejo General de Educación · Entre Ríos (clic para alternar)',
+    mobile: ['EFEMERIDES', `CGE ${CICLO.anio}`],
+    caption: `Calendario Escolar Oficial ${CICLO.anio} · Consejo General de Educación · Entre Ríos (clic para alternar)`,
   },
   {
-    desktop: ['ENTRE RIOS 2027'],
-    mobile: ['ENTRE RIOS', '2027'],
-    caption: `${EFEMERIDES.length} conmemoraciones, actos solemnes, clases alusivas y carteleras · Ciclo Lectivo 2027`,
+    desktop: [`ENTRE RIOS ${CICLO.anio}`],
+    mobile: ['ENTRE RIOS', String(CICLO.anio)],
+    caption: `${EFEMERIDES.length} conmemoraciones, actos solemnes, clases alusivas y carteleras · Ciclo Lectivo ${CICLO.anio}`,
   },
   {
     desktop: ['RES. 2242/26'],

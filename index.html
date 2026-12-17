@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CGE Efemérides app — Calendario Oficial CGE</title>
-  <meta name="description" content="Calendario Oficial CGE: Efemérides Escolares 2027 de Entre Ríos (Resolución Nº 2242 CGE), formas de conmemoración, niveles y normativa.">
+  <meta name="description" content="Calendario Oficial CGE: Efemérides Escolares %CICLO_ANIO% de Entre Ríos (Resolución Nº %CICLO_RES_NUMERO% CGE), formas de conmemoración, niveles y normativa.">
   <meta property="og:title" content="CGE Efemérides app — Calendario Oficial CGE">
-  <meta property="og:description" content="Calendario Oficial CGE: Efemérides Escolares 2027 de Entre Ríos (Resolución Nº 2242 CGE), formas de conmemoración, niveles y normativa.">
+  <meta property="og:description" content="Calendario Oficial CGE: Efemérides Escolares %CICLO_ANIO% de Entre Ríos (Resolución Nº %CICLO_RES_NUMERO% CGE), formas de conmemoración, niveles y normativa.">
   <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +17,7 @@
 
   <header class="site-header" role="banner" data-surface="sodium" id="site-header">
     <div class="container header-inner">
-      <a class="brand-wordmark" href="#/" aria-label="Efemérides CGE 2027, volver al inicio">
+      <a class="brand-wordmark" href="#/" aria-label="Efemérides CGE %CICLO_ANIO%, volver al inicio">
         <span class="brand-mark" aria-hidden="true">
           <span></span><span class="accent"></span><span></span>
           <span class="accent"></span><span></span><span class="accent"></span>
@@ -35,8 +35,8 @@
       </nav>
 
       <div class="header-cta-desktop">
-        <a class="btn-primary btn-sm" href="/assets/aistudio/resolucion_2242-26_cge_f7a6d63c.pdf" target="_blank" rel="noopener">
-          Res. 2242/26 (PDF)
+        <a class="btn-primary btn-sm" href="%CICLO_PDF%" target="_blank" rel="noopener">
+          Res. %CICLO_RESOLUCION% (PDF)
         </a>
       </div>
 
@@ -49,7 +49,7 @@
   <div class="menu-overlay" id="menu-overlay" role="dialog" aria-modal="true" aria-label="Menú de navegación">
     <div class="container">
       <div class="menu-overlay-top">
-        <span class="brand-wordmark">Efemérides CGE 2027</span>
+        <span class="brand-wordmark">Efemérides CGE %CICLO_ANIO%</span>
         <button type="button" class="menu-btn t-micro" id="menu-close-btn" aria-label="Cerrar menú">
           Cerrar ✕
         </button>
@@ -60,8 +60,8 @@
         <a class="t-h2" href="#/explorador">Explorador</a>
         <a class="t-h2" href="#/cronograma">Cronograma</a>
         <a class="t-h2" href="#/cartelera">Cartelera</a>
-        <a class="btn-primary" style="margin-top: 16px;" href="/assets/aistudio/resolucion_2242-26_cge_f7a6d63c.pdf" target="_blank" rel="noopener">
-          Res. 2242/26 (PDF)
+        <a class="btn-primary" style="margin-top: 16px;" href="%CICLO_PDF%" target="_blank" rel="noopener">
+          Res. %CICLO_RESOLUCION% (PDF)
         </a>
       </nav>
     </div>

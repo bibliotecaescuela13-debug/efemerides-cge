@@ -51,6 +51,10 @@ Queda en la carpeta `dist/`, lista para subir a Netlify, Vercel o GitHub Pages.
 2. Cambiá el dato y anotá en `normativa` de dónde sale.
 3. Corré `npm run lint` para chequear que no se rompió nada.
 
+## Pasar a un año nuevo
+
+El año, la resolución y las fechas clave están en un solo archivo: `src/data/ciclo.ts`. La web calcula sola los días de cada mes y los años bisiestos. Los pasos completos para cargar el calendario de 2028 (o el que venga) están en [ACTUALIZAR.md](ACTUALIZAR.md).
+
 ## Autor
 
 Walter Cuesta, bibliotecario escolar y desarrollador web, Entre Ríos.
